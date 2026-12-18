@@ -718,6 +718,19 @@
           "raw": "{\n  \"feedback\": \"Please include other colors\"\n}"
         }
       }
+    },
+    {
+      "name": "Assistant metrics for last 24 hours",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/ops/metrics",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
     }
   ]
 }

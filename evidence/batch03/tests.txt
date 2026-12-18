@@ -1,0 +1,251 @@
+
+> marketsphere-api@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /app
+
+stdout | tests/commerce.test.ts
+{"requestId":"0645f14c-f318-4ff0-9388-463f8bbfe73a","method":"POST","path":"/api/v1/auth/login","status":200,"ms":67}
+
+stdout | tests/commerce.test.ts
+{"requestId":"cf91e432-3702-4bbc-a885-df7015507600","method":"POST","path":"/api/v1/auth/login","status":200,"ms":51}
+
+stdout | tests/commerce.test.ts
+{"requestId":"26530a88-516a-42d6-b9da-ad45550b4efe","method":"POST","path":"/api/v1/auth/login","status":200,"ms":49}
+
+stdout | tests/commerce.test.ts
+{"requestId":"7fd5b792-0be8-4001-b125-d56a90a5b01b","method":"POST","path":"/api/v1/auth/login","status":200,"ms":49}
+
+stdout | tests/commerce.test.ts
+{"requestId":"66e02001-9859-44d2-a139-5cb6dbb3e972","method":"POST","path":"/api/v1/auth/login","status":200,"ms":49}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > health and database readiness
+{"requestId":"1b0138e1-0bff-43a5-a4b3-0a0eac2d9e45","method":"GET","path":"/health","status":200,"ms":1}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > health and database readiness
+{"requestId":"08832779-06ab-4e08-8bd4-512e4b11db34","method":"GET","path":"/ready","status":200,"ms":1}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > invalid credentials receive 401
+{"requestId":"ee3b2bd2-6019-44c7-88c5-e6f703fd7539","method":"POST","path":"/api/v1/auth/login","status":401,"ms":48}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > requires authentication for customer cart
+{"requestId":"69ef2de6-66d2-4c56-be6e-358a695b6047","method":"GET","path":"/api/v1/cart","status":401,"ms":2}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > catalog search returns seeded product
+{"requestId":"02eda13c-1b2e-497f-a162-557fcf318082","method":"GET","path":"/api/v1/catalog","status":200,"ms":13}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > rejects bad pagination
+{"requestId":"17bfc1f3-c810-4551-8b96-460816b96087","method":"GET","path":"/api/v1/catalog","status":400,"ms":1}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > rejects negative quantity
+{"requestId":"d3bac422-7ba6-4395-9eef-08a703029fa5","method":"PUT","path":"/api/v1/cart/b2a67db9-0c16-466e-a840-111ccc667fea","status":400,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > seller cannot manipulate customer cart
+{"requestId":"899cab5a-ccd7-40a0-b10c-bacabad1c58e","method":"PUT","path":"/api/v1/cart/b2a67db9-0c16-466e-a840-111ccc667fea","status":403,"ms":3}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > seller only sees owned inventory
+{"requestId":"2df80a13-bb36-4fd4-b239-3fc765e2f56c","method":"GET","path":"/api/v1/manage/catalog","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > denies cross-seller stock adjustment
+{"requestId":"48aef9e3-7fa3-44bf-8a78-7bfc369f37eb","method":"POST","path":"/api/v1/manage/stock/b2a67db9-0c16-466e-a840-111ccc667fea","status":404,"ms":5}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > customer cannot use admin API
+{"requestId":"7ad3810b-33aa-44ad-9ffd-80af1e134e64","method":"GET","path":"/api/v1/admin/dashboard","status":403,"ms":2}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > admin can inspect marketplace counts
+{"requestId":"0ccacebc-79d7-4b08-ab4c-15109b619b20","method":"GET","path":"/api/v1/admin/dashboard","status":200,"ms":6}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > reserves stock and uses server-derived price
+{"requestId":"76fd5f61-7502-46e5-ba46-3aede985b8f9","method":"PUT","path":"/api/v1/cart/b2a67db9-0c16-466e-a840-111ccc667fea","status":200,"ms":7}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > reserves stock and uses server-derived price
+{"requestId":"bd317534-3729-4387-ae75-3bfb06e0f089","method":"POST","path":"/api/v1/checkout","status":201,"ms":20}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > reserves stock and uses server-derived price
+{"requestId":"b9fe8e0a-b467-4d2e-b1e2-f79131e9bf67","method":"POST","path":"/api/v1/checkout","status":201,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > reserves stock and uses server-derived price
+{"requestId":"3af24ec9-f048-4288-bc74-b17149ec2606","method":"POST","path":"/api/v1/checkout","status":409,"ms":2}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > other customer cannot pay or cancel private order
+{"requestId":"f6ce97b0-2980-4e77-b9a7-09dd0737392b","method":"POST","path":"/api/v1/orders/e508779c-fe46-4637-b620-50f3557873dc/pay","status":404,"ms":2}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > other customer cannot pay or cancel private order
+{"requestId":"1f95b443-0d97-4c8a-9a80-cd11ae3112e3","method":"POST","path":"/api/v1/orders/e508779c-fe46-4637-b620-50f3557873dc/cancel","status":404,"ms":2}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > duplicate sandbox payment consumes stock once
+{"requestId":"268fc076-7a4e-4e2b-8039-22f7b703c8d3","method":"POST","path":"/api/v1/orders/e508779c-fe46-4637-b620-50f3557873dc/pay","status":200,"ms":9}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > duplicate sandbox payment consumes stock once
+{"requestId":"1e8914e1-7b56-4c57-93d3-e480abf8020e","method":"POST","path":"/api/v1/orders/e508779c-fe46-4637-b620-50f3557873dc/pay","status":200,"ms":16}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > used promotion cannot be reused
+{"requestId":"5e5a4808-fed0-4662-9c9b-f36df675af01","method":"PUT","path":"/api/v1/cart/b2a67db9-0c16-466e-a840-111ccc667fea","status":200,"ms":9}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > used promotion cannot be reused
+{"requestId":"86ab20c5-e401-4587-ac2a-4f922044fd06","method":"POST","path":"/api/v1/checkout","status":409,"ms":6}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > used promotion cannot be reused
+{"requestId":"c2de6ff4-e9e5-4676-abcd-a09b832b5782","method":"PUT","path":"/api/v1/cart/b2a67db9-0c16-466e-a840-111ccc667fea","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"8cfe75c3-f20b-467c-b363-ad443387402c","method":"PUT","path":"/api/v1/cart/3642ea67-0f16-4ae3-a864-e3cfcd640f4f","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"6e161e2c-ac1c-4ea4-a780-319adc20254d","method":"PUT","path":"/api/v1/cart/3642ea67-0f16-4ae3-a864-e3cfcd640f4f","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"8ee9dc86-848a-4964-8061-8c073d6d58ad","method":"POST","path":"/api/v1/checkout","status":201,"ms":11}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"eed4ba74-1d3f-4ff1-884f-e38f5354ddf3","method":"POST","path":"/api/v1/checkout","status":409,"ms":11}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"43e39565-eeff-46e2-80e5-44f49cc856f6","method":"POST","path":"/api/v1/orders/fc46d8bc-27a1-4efd-9766-a9a5dfd6b6df/cancel","status":200,"ms":5}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"3a1678fd-d018-41d7-a3d0-30c899240517","method":"PUT","path":"/api/v1/cart/3642ea67-0f16-4ae3-a864-e3cfcd640f4f","status":200,"ms":3}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"e8782328-3f8e-4470-a425-da0e5da7315b","method":"PUT","path":"/api/v1/cart/3642ea67-0f16-4ae3-a864-e3cfcd640f4f","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > expiry releases abandoned reservations
+{"requestId":"a8be6c67-debf-43eb-bd72-c0a12b1cce51","method":"PUT","path":"/api/v1/cart/b2a67db9-0c16-466e-a840-111ccc667fea","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > expiry releases abandoned reservations
+{"requestId":"2dec8b14-991b-453e-b143-89be09c7b532","method":"POST","path":"/api/v1/checkout","status":201,"ms":9}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > idempotent stock adjustment only applies once
+{"requestId":"8fe89578-2a02-4463-ab0e-abfa104ad730","method":"POST","path":"/api/v1/manage/stock/b2a67db9-0c16-466e-a840-111ccc667fea","status":200,"ms":5}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > idempotent stock adjustment only applies once
+{"requestId":"f856e75b-b336-45dc-ad38-23c8d0604f1b","method":"POST","path":"/api/v1/manage/stock/b2a67db9-0c16-466e-a840-111ccc667fea","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"688d28e0-c6d5-4e17-b23b-d4c35a381199","method":"POST","path":"/api/v1/auth/login","status":200,"ms":47}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"c11a0574-44de-4450-ae9d-1f436dbb366b","method":"POST","path":"/api/v1/auth/refresh","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"cce80656-bd43-4677-a853-0161fc15b12c","method":"POST","path":"/api/v1/auth/refresh","status":401,"ms":1}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"4f00c0cb-cc97-4cae-8fb4-6fcef596205b","method":"POST","path":"/api/v1/auth/logout","status":200,"ms":3}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"951e6816-0d82-4510-8513-f16c72801331","method":"GET","path":"/api/v1/orders","status":401,"ms":2}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"a61ed394-c364-4d5c-a606-fdae1cd25be7","method":"POST","path":"/api/v1/callbacks","status":401,"ms":1}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"e719d5c2-ba42-4a26-9a5f-a98369433160","method":"POST","path":"/api/v1/callbacks","status":200,"ms":11}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"08692563-c408-49e6-b027-04ad3a556101","method":"POST","path":"/api/v1/callbacks","status":200,"ms":2}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"e01bb02f-14a7-4cd3-b94e-0fd69a836a67","method":"POST","path":"/api/v1/callbacks","status":409,"ms":4}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"51c9b05e-dd3f-4074-ae90-32fd33002b81","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":403,"ms":9}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"31af9f5c-5235-456e-a233-5147540e0896","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":200,"ms":14}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"defbb6ce-22f5-494e-893f-71dd086c6db0","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":409,"ms":8}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"148848cb-8b08-48b0-94d0-b3fd44b48b29","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":200,"ms":16}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"7e2736a6-2afa-42b0-856f-8709abc604b2","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":200,"ms":12}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"6b98fb5b-b401-4675-8fce-758440ddbaf6","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":404,"ms":7}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"8dbb7542-4b05-4c22-bc66-351bd39bb0e4","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":200,"ms":13}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"e34d30ff-5413-42c2-aeb7-7f246072f90c","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":200,"ms":8}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"d89143bc-ad47-4121-bd69-526e59a3a286","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":409,"ms":5}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"796468ea-e202-4d1b-8fb8-5f4d3509311f","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":200,"ms":10}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"da07787a-bd17-4035-ba92-c57eaa034dad","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":200,"ms":19}
+
+stdout | tests/commerce.test.ts > Batch 02 > signed payment and shipment, approved return, duplicate refund and isolation
+{"requestId":"11f52856-0cfc-4c68-a909-93e675ffc5af","method":"POST","path":"/api/v1/lines/98b73fe7-c660-4a5e-85fc-c4db1d04c16c","status":200,"ms":24}
+
+stdout | tests/commerce.test.ts > Batch 02 > catalog grounding, refusal, owner feedback and disable switch
+{"requestId":"fcef225e-e524-4c89-99f9-995590427006","method":"POST","path":"/api/v1/assistant","status":200,"ms":48}
+
+stdout | tests/commerce.test.ts > Batch 02 > catalog grounding, refusal, owner feedback and disable switch
+{"requestId":"cccffcf0-fd2f-42f6-8b45-12f94005a71a","method":"POST","path":"/api/v1/assistant","status":200,"ms":3}
+
+stdout | tests/commerce.test.ts > Batch 02 > catalog grounding, refusal, owner feedback and disable switch
+{"requestId":"f2551ab6-1593-411d-b46d-631bf8b50bd7","method":"POST","path":"/api/v1/feedback/972ae20f-1ce7-448c-af22-1d5a6fcb6b26","status":404,"ms":1}
+
+stdout | tests/commerce.test.ts > Batch 02 > catalog grounding, refusal, owner feedback and disable switch
+{"requestId":"c2168e8b-9b77-47b7-be55-762dfaa6f31b","method":"POST","path":"/api/v1/assistant","status":503,"ms":1}
+
+stdout | tests/commerce.test.ts > Batch 02 > catalog grounding, refusal, owner feedback and disable switch
+{"requestId":"ecf9d0bf-10fb-499d-847b-3bee1cb4085a","method":"GET","path":"/api/v1/catalog","status":200,"ms":2}
+
+stdout | tests/commerce.test.ts > splits fractional discounts across sellers without losing a paise
+{"requestId":"9113d19b-35df-4ade-9136-b6d413a4b18c","method":"PUT","path":"/api/v1/cart/b2a67db9-0c16-466e-a840-111ccc667fea","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > splits fractional discounts across sellers without losing a paise
+{"requestId":"486b94ca-b786-4f8f-bdf1-eb9855730539","method":"PUT","path":"/api/v1/cart/3642ea67-0f16-4ae3-a864-e3cfcd640f4f","status":200,"ms":5}
+
+stdout | tests/commerce.test.ts > splits fractional discounts across sellers without losing a paise
+{"requestId":"ba6e845e-36ed-4526-954c-59485902588c","method":"POST","path":"/api/v1/checkout","status":201,"ms":12}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > reindexes changes and excludes revoked, hidden and injected content
+{"requestId":"29ed8228-8754-4457-a140-9968986c1867","method":"POST","path":"/api/v1/assistant","status":200,"ms":30}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > reindexes changes and excludes revoked, hidden and injected content
+{"requestId":"1cd5bb30-d3f4-4e38-a982-bdf9c531200d","method":"POST","path":"/api/v1/assistant","status":200,"ms":17}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > reindexes changes and excludes revoked, hidden and injected content
+{"requestId":"4e247287-44da-46e6-b9e6-0a212a48244d","method":"POST","path":"/api/v1/assistant","status":200,"ms":45}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > reindexes changes and excludes revoked, hidden and injected content
+{"requestId":"aee70c63-3104-47d8-96a1-676927685491","method":"POST","path":"/api/v1/assistant","status":200,"ms":22}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > reindexes changes and excludes revoked, hidden and injected content
+{"requestId":"46c3e69e-6f48-48b3-95bb-c304a10ec11f","method":"POST","path":"/api/v1/assistant","status":200,"ms":15}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > provider outage falls back, keeps catalog usable and recovers
+{"requestId":"a6895fc4-0f1b-4d8d-94a3-16a40949a8db","method":"POST","path":"/api/v1/assistant","status":200,"ms":230}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > provider outage falls back, keeps catalog usable and recovers
+{"requestId":"f17bdd56-340a-4260-8288-c94016c15cbe","method":"GET","path":"/api/v1/catalog","status":200,"ms":6}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > provider outage falls back, keeps catalog usable and recovers
+{"requestId":"176b6eb2-98f7-49e8-98c6-14bd73d53a20","method":"POST","path":"/api/v1/assistant","status":200,"ms":33}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > provider outage falls back, keeps catalog usable and recovers
+{"requestId":"23dee13d-11a9-4cc5-a6b6-8a18fd8d5123","method":"GET","path":"/api/v1/ops/metrics","status":403,"ms":3}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > provider outage falls back, keeps catalog usable and recovers
+{"requestId":"6ab6952f-5ac7-4a02-b308-32490a12d41b","method":"GET","path":"/api/v1/ops/metrics","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > 03 retrieval and incident checks > provider outage falls back, keeps catalog usable and recovers
+{"incident":"provider unavailable","request":"a6895fc4-0f1b-4d8d-94a3-16a40949a8db","metrics":[{"mode":"local fallback","requests":1,"max_ms":225,"reported_tokens":"0","avg_candidates":"1.00","feedback":"0"},{"mode":"local matching","requests":4,"max_ms":43,"reported_tokens":"0","avg_candidates":"1.00","feedback":"0"},{"mode":"no match","requests":4,"max_ms":17,"reported_tokens":"0","avg_candidates":"0.00","feedback":"0"}]}
+
+ ✓ tests/commerce.test.ts (26 tests) 2564ms
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  14:05:35
+   Duration  3.72s (transform 282ms, setup 0ms, collect 374ms, tests 2.56s, environment 0ms, prepare 218ms)
+

@@ -1694,6 +1694,54 @@
           }
         }
       }
+    },
+    "/api/v1/ops/metrics": {
+      "get": {
+        "summary": "Assistant metrics for last 24 hours",
+        "description": "Access — admin",
+        "parameters": [],
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields"
+          },
+          "401": {
+            "description": "Missing or expired credentials, or invalid signature"
+          },
+          "403": {
+            "description": "Role forbidden"
+          },
+          "404": {
+            "description": "Record unavailable"
+          },
+          "409": {
+            "description": "Invalid state or idempotency mismatch"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "description": "Feature disabled"
+          }
+        }
+      }
     }
   },
   "components": {

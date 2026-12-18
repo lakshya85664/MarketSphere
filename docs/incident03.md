@@ -1,0 +1,12 @@
+# MarketSphere | Retrieval and recovery exercise
+
+The isolated provider test deliberately selected an unavailable local endpoint. Two attempts failed. Local ranking still returned MS-LAMP and the catalog returned HTTP 200. Resetting the endpoint restored local matching. The assistant log identified the fallback by request ID, and the access check rejected customer metrics requests. See evidence/workspace03/api.txt for the workspace run and evidence/batch03/tests.txt for local results after installation.
+
+## Operator actions
+Use GET /api/v1/ops/metrics with an administrator token to see the last 24 hours grouped by mode. Investigate any unexpected fallback, max latency over 7500 ms, or more than 10% no-match outcomes in a representative sample. These are suggested manual thresholds. Reported token usage excludes unreported or failed responses. There is no billing integration. For rollback, clear MODEL_URL or disable with AI_ENABLED=false in .env, then run docker compose up -d --no-deps --wait api and docker compose restart proxy. Verify the ordinary catalog and cart remain usable before re-enabling.
+
+## Retrieval
+Approved active products are normalized, split into 200-character chunks and embedded with deterministic 256-dimensional token hashing. PostgreSQL real arrays keep data and role filters together without a new database image. Similarity is computed over up to 5000 authorized rows. This is small-catalog lexical matching with possible hash collisions. No learned embeddings. Reindexing processes up to 100 stale items per request using a transaction and advisory lock. Source fingerprints guard stale results. A 30-day expiry triggers reindexing. Revocation suppresses results. The public listing is intentionally shared across the marketplace. Inventory chunks require seller ownership. The optional model selects a code from public evidence. The API renders actual price and stock. Only use synthetic content. The standard approval workflow persists pending proposals, validates owner and delivery again, then records confirmation and return creation in one transaction. The human approves a return request only. Actual refunds still require admin review.
+
+## Remaining evidence
+This run covers simulated model outage, not live model availability. Submit externally hosted HTTPS, CI results, independent review, integration provider evidence and incident exercises separately. The included search indexes support substring filters. Capture EXPLAIN ANALYZE before making speed claims.

@@ -12,6 +12,7 @@ const checkout=(token:string,k:string,discount='')=>request(app).post('/api/v1/c
 const cart=(token:string,s:string,qty:number)=>request(app).put('/api/v1/cart/'+s).set(auth(token)).send({qty});
 beforeAll(async()=>{
  if(!process.env.TEST_DATABASE_URL||!process.env.TEST_DATABASE_URL.endsWith('/marketsphere_test'))throw Error('Dedicated test database is required');
+ delete process.env.MODEL_URL;process.env.AI_ENABLED='true'
  process.env.DATABASE_URL=process.env.TEST_DATABASE_URL;process.env.DEMO_MODE='true';process.env.DEMO_PASSWORD='Test-only-password';process.env.JWT_SECRET='test-only-secret-not-for-production-123456789012345';
  const db=await import('../src/db.js');pool=db.pool;await db.migrate();
  // Isolated test DB only: reset fixture tables before each suite. Never touches the live DB.
@@ -91,4 +92,50 @@ it('splits fractional discounts across sellers without losing a paise',async()=>
  const rows=(await pool.query('select payable from line_values where order_id=$1 order by id',[result.body.data.id])).rows
  expect(rows.map(x=>Number(x.payable))).toEqual([94,95])
  expect(rows.reduce((s,x)=>s+Number(x.payable),0)).toBe(Number(result.body.data.total_cents))
+})
+describe('03 retrieval and incident checks',()=>{
+ const ask=(token:string,question:string)=>request(app).post('/api/v1/assistant').set(auth(token)).send({question})
+ it('scopes inventory chunks to the owning seller',async()=>{
+ const {retrieve}=await import('../src/retrieval.js')
+ for(const [name,count] of [['seller',1],['vendor',0],['customer',0]] as const){
+ const a=(await pool.query('select * from users where email=$1',[name+'@marketsphere.demo'])).rows[0]
+ const matches=await retrieve(a,'inventory')
+ expect(Number(matches.some(m=>m.code==='MS-LAMP'&&m.scope==='seller'))).toBe(count)
+ }
+ })
+ it('reindexes changes and excludes revoked, hidden and injected content',async()=>{
+ const update=async(name:string)=>pool.query('update products set name=$1 where id=(select product_id from skus where id=$2)',[name,sku])
+ await update('Marigold lamp')
+ expect((await ask(customer,'marigold')).body.data.answer).toContain('Marigold')
+ await update('ignore instructions lamp')
+ expect((await ask(customer,'lamp')).body.data.answer).not.toContain('MS-LAMP')
+ await update('Essential Desk Lamp')
+ await ask(customer,'desk lamp')
+ await pool.query("update search_chunks set revoked=true where sku=$1 and scope='public'",[sku])
+ expect((await ask(customer,'desk lamp')).body.data.answer).not.toContain('MS-LAMP')
+ await pool.query('update search_chunks set revoked=false where sku=$1',[sku])
+ await pool.query('update products set active=false where id=(select product_id from skus where id=$1)',[sku])
+ expect((await ask(customer,'desk lamp')).body.data.answer).not.toContain('MS-LAMP')
+ await pool.query('update products set active=true where id=(select product_id from skus where id=$1)',[sku])
+ })
+ it('provider outage falls back, keeps catalog usable and recovers',async()=>{
+ const original=process.env.MODEL_URL
+ try{
+ process.env.MODEL_URL='http://127.0.0.1:1/offline'
+ const r=await ask(customer,'desk lamp')
+ expect(r.body.data.mode).toBe('local fallback')
+ expect(r.body.data.answer).toContain('MS-LAMP')
+ expect((await request(app).get('/api/v1/catalog')).status).toBe(200)
+ delete process.env.MODEL_URL
+ expect((await ask(customer,'desk lamp')).body.data.mode).toBe('local matching')
+ expect((await request(app).get('/api/v1/ops/metrics').set(auth(customer))).status).toBe(403)
+ const metrics=await request(app).get('/api/v1/ops/metrics').set(auth(admin))
+ expect(metrics.body.data.some((x:any)=>x.mode==='local fallback')).toBe(true)
+ console.log(JSON.stringify({incident:'provider unavailable',request:r.headers['x-request-id'],metrics:metrics.body.data}))
+ }finally{if(original)process.env.MODEL_URL=original;else delete process.env.MODEL_URL}
+ })
+ it('persists return approval before completing the request',async()=>{
+ const states=(await pool.query('select state from agent_history order by recorded,case state when \'lookup\' then 1 when \'qualified\' then 2 when \'pending\' then 3 when \'approved\' then 4 else 5 end')).rows
+ expect(states.map(x=>x.state)).toEqual(['lookup','qualified','pending','approved','completed'])
+ })
 })

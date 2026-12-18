@@ -67,5 +67,6 @@ for a in actions[1:]:
 add('POST','callbacks','HMAC-SHA256 on kind|event|resource|value|timestamp, Unix ms ±5 minutes, 100/min','signed sandbox',dict(kind=['payment','ship','deliver'],event=uid,resource=uid,value=249900,timestamp=1800000000000))
 add('POST','assistant','Catalog assistant • 15/min','all users',dict(question='Show desk lamps'),sample=dict(answer='Essential Desk Lamp · Source MS-LAMP',mode='local matching',id=uid))
 add('POST','feedback/{id}','Correct an answer','response owner',dict(feedback='Please include other colors'))
+add('GET','ops/metrics','Assistant metrics for last 24 hours','admin')
 save('openapi.json',spec);save('MarketSphere.postman_collection.json',collection)
 print(sum(len(v) for v in spec['paths'].values()),'operations',len(collection['item']),'Postman requests')
