@@ -1,0 +1,55 @@
+import express,{Request,Response,NextFunction} from 'express';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import {z,ZodError} from 'zod';
+import {randomUUID} from 'node:crypto';
+import {pool,Fault} from './db.js';
+import {login,refresh,authenticate,Authed} from './auth.js';
+import * as commerce from './commerce.js';
+import * as mgmt from './management.js';
+export const app=express();
+app.disable('x-powered-by');
+app.use(helmet());app.use(express.json({limit:'128kb'}));
+app.use((req,res,next)=>{const rid=randomUUID();Object.assign(req,{requestId:rid});res.setHeader('X-Request-Id',rid);const start=Date.now();res.on('finish',()=>console.log(JSON.stringify({requestId:rid,method:req.method,path:req.path,status:res.statusCode,ms:Date.now()-start})));next()});
+const wrap=(fn:(req:Authed,res:Response)=>Promise<any>)=>(req:Request,res:Response,next:NextFunction)=>Promise.resolve(fn(req as Authed,res)).catch(next);
+const ok=(res:Response,data:any,status=200)=>res.status(status).json({data});
+const uuid=z.string().uuid();
+const key=z.string().min(8).max(100);
+const limiter=rateLimit({windowMs:60_000,limit:25,standardHeaders:true,legacyHeaders:false,message:{error:{code:'RATE_LIMIT',message:'Please try again shortly'}}});
+app.get('/health',(_req,res)=>ok(res,{status:'healthy',service:'marketsphere-api'}));
+app.get('/ready',wrap(async(_req,res)=>{await pool.query('SELECT 1');ok(res,{status:'ready',database:'connected'})}));
+app.post('/api/v1/auth/login',limiter,wrap(async(req,res)=>{const b=z.object({email:z.string().email().max(200),password:z.string().min(8).max(128)}).parse(req.body);ok(res,await login(b.email,b.password))}));
+app.post('/api/v1/auth/refresh',limiter,wrap(async(req,res)=>ok(res,await refresh(z.object({refreshToken:z.string().length(64)}).parse(req.body).refreshToken))));
+app.post('/api/v1/auth/logout',authenticate,wrap(async(req,res)=>{await pool.query('UPDATE sessions SET revoked_at=now() WHERE id=$1',[req.sessionId]);ok(res,{revoked:true})}));
+app.get('/api/v1/catalog',wrap(async(req,res)=>{const q=z.object({q:z.string().max(120).default(''),category:z.string().max(50).default(''),page:z.coerce.number().int().positive().default(1),limit:z.coerce.number().int().min(1).max(60).default(24)}).parse(req.query);ok(res,await commerce.catalog(q.q,q.category,q.page,q.limit))}));
+app.get('/api/v1/cart',authenticate,wrap(async(req,res)=>ok(res,await commerce.cart(req.actor))));
+app.put('/api/v1/cart/:sku',authenticate,wrap(async(req,res)=>ok(res,await commerce.setCart(req.actor,uuid.parse(req.params.sku),z.object({qty:z.number().int().min(0).max(99)}).parse(req.body).qty))));
+app.post('/api/v1/checkout',authenticate,wrap(async(req,res)=>{const b=z.object({discount:z.string().max(30).default('')}).parse(req.body);ok(res,await commerce.checkout(req.actor,key.parse(req.headers['idempotency-key']),b.discount.toUpperCase(),req.requestId),201)}));
+app.get('/api/v1/orders',authenticate,wrap(async(req,res)=>ok(res,await commerce.orders(req.actor))));
+app.post('/api/v1/orders/:id/cancel',authenticate,wrap(async(req,res)=>ok(res,await commerce.cancelOrder(req.actor,uuid.parse(req.params.id),req.requestId))));
+app.post('/api/v1/orders/:id/pay',authenticate,limiter,wrap(async(req,res)=>{if(process.env.DEMO_MODE!=='true')throw new Fault(503,'SANDBOX_DISABLED','Sandbox payments disabled');ok(res,await commerce.payOrder(req.actor,uuid.parse(req.params.id),req.requestId))}));
+app.get('/api/v1/manage/catalog',authenticate,wrap(async(req,res)=>ok(res,await mgmt.sellerCatalog(req.actor))));
+const product=z.object({name:z.string().trim().min(2).max(100),description:z.string().trim().min(2).max(600),category:z.string().trim().min(2).max(50),code:z.string().regex(/^[A-Z0-9-]{3,40}$/),variant:z.string().trim().min(1).max(50),price_cents:z.number().int().min(1).max(100000000),quantity:z.number().int().min(0).max(100000)});
+app.post('/api/v1/manage/catalog',authenticate,wrap(async(req,res)=>ok(res,await mgmt.createProduct(req.actor,product.parse(req.body),req.requestId),201)));
+app.post('/api/v1/manage/stock/:sku',authenticate,wrap(async(req,res)=>{const b=z.object({delta:z.number().int().min(-100000).max(100000).refine(n=>n!==0)}).parse(req.body);ok(res,await mgmt.adjustStock(req.actor,uuid.parse(req.params.sku),b.delta,key.parse(req.headers['idempotency-key']),req.requestId))}));
+app.post('/api/v1/manage/enroll',authenticate,wrap(async(req,res)=>ok(res,await mgmt.enroll(req.actor,z.object({name:z.string().trim().min(2).max(80)}).parse(req.body).name,req.requestId),201)));
+app.get('/api/v1/admin/sellers',authenticate,wrap(async(req,res)=>ok(res,await mgmt.listSellers(req.actor))));
+app.patch('/api/v1/admin/sellers/:id',authenticate,wrap(async(req,res)=>ok(res,await mgmt.sellerStatus(req.actor,uuid.parse(req.params.id),z.object({status:z.enum(['approved','suspended','pending'])}).parse(req.body).status,req.requestId))));
+app.get('/api/v1/admin/dashboard',authenticate,wrap(async(req,res)=>ok(res,await mgmt.dashboard(req.actor))));
+app.get('/api/v1/recommendations',wrap(async(req,res)=>{
+ const query=z.string().max(50).default('').parse(req.query.category);
+ const products=await commerce.catalog('','',1,60);
+ try{const response=await fetch((process.env.RECOMMENDATION_URL||'http://recommendation:8000')+'/recommend',{method:'POST',headers:{'Content-Type':'application/json','X-Internal-Key':process.env.INTERNAL_KEY||''},body:JSON.stringify({items:products.map(p=>({id:p.sku_id,category:p.category,available:p.available})),history:query?[query]:[]}),signal:AbortSignal.timeout(2500)});
+ if(!response.ok)throw Error('recommendation failed');
+ const result=z.object({items:z.array(z.object({id:uuid,reason:z.string()}))}).parse(await response.json());const ids=new Set(products.map(p=>p.sku_id));ok(res,{items:result.items.filter(p=>ids.has(p.id)),mode:'recommendation'});
+ }catch{ok(res,{items:products.filter(p=>p.available>0).slice(0,3).map(p=>({id:p.sku_id,reason:'Available catalog fallback'})),mode:'fallback'})}
+}));
+app.use((_req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'Endpoint not found'}}));
+app.use((err:any,req:Request,res:Response,_next:NextFunction)=>{
+ const rid=(req as Authed).requestId;
+ if(err instanceof ZodError)return res.status(400).json({error:{code:'VALIDATION',message:err.issues.map(i=>i.path.join('.')+': '+i.message).join('; '),requestId:rid}});
+ if(err instanceof Fault)return res.status(err.status).json({error:{code:err.code,message:err.message,requestId:rid}});
+ if(err?.code==='23505')return res.status(409).json({error:{code:'CONFLICT',message:'Record already exists',requestId:rid}});
+ if(err?.status===400)return res.status(400).json({error:{code:'INVALID_JSON',message:'Invalid request body',requestId:rid}});
+ console.error(JSON.stringify({requestId:rid,code:err?.code||'unexpected'}));res.status(500).json({error:{code:'INTERNAL',message:'Request failed safely',requestId:rid}})
+});

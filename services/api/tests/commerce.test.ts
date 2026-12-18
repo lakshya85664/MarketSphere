@@ -1,0 +1,47 @@
+import {beforeAll,afterAll,describe,it,expect} from 'vitest';
+import request from 'supertest';
+import {randomUUID} from 'node:crypto';
+let app:typeof import('../src/app.js').app;
+let pool:typeof import('../src/db.js').pool;
+let expiry:typeof import('../src/commerce.js').expireOrders;
+let customer:string,other:string,seller:string,vendor:string,admin:string;
+let sku:string,orderId:string,lastSku:string;
+const key=()=>randomUUID();
+const auth=(token:string)=>({Authorization:'Bearer '+token});
+const checkout=(token:string,k:string,discount='')=>request(app).post('/api/v1/checkout').set(auth(token)).set('Idempotency-Key',k).send({discount});
+const cart=(token:string,s:string,qty:number)=>request(app).put('/api/v1/cart/'+s).set(auth(token)).send({qty});
+beforeAll(async()=>{
+ if(!process.env.TEST_DATABASE_URL||!process.env.TEST_DATABASE_URL.endsWith('/marketsphere_test'))throw Error('Dedicated test database is required');
+ process.env.DATABASE_URL=process.env.TEST_DATABASE_URL;process.env.DEMO_MODE='true';process.env.DEMO_PASSWORD='Test-only-password';process.env.JWT_SECRET='test-only-secret-not-for-production-123456789012345';
+ const db=await import('../src/db.js');pool=db.pool;await db.migrate();
+ // Isolated test DB only: reset fixture tables before each suite. Never touches the live DB.
+ await pool.query('TRUNCATE audit_events,settlements,reviews,refunds,returns,webhook_events,payments,reservations,stock_ledger,discount_redemptions,order_lines,orders,discounts,carts,inventory,skus,products,sellers,warehouses,sessions,users RESTART IDENTITY CASCADE');
+ await (await import('../src/seed.js')).seed();
+ app=(await import('../src/app.js')).app;expiry=(await import('../src/commerce.js')).expireOrders;
+ async function sign(name:string){const r=await request(app).post('/api/v1/auth/login').send({email:name+'@marketsphere.demo',password:process.env.DEMO_PASSWORD});expect(r.status).toBe(200);return r.body.data.accessToken}
+ customer=await sign('customer');other=await sign('customer2');seller=await sign('seller');vendor=await sign('vendor');admin=await sign('admin');
+ sku=(await pool.query("SELECT id FROM skus WHERE code='MS-LAMP'")).rows[0].id;
+ lastSku=(await pool.query("SELECT id FROM skus WHERE code='MS-WATCH'")).rows[0].id;
+},30000);
+afterAll(async()=>{if(pool)await pool.end()});
+describe('MarketSphere Batch 01 integration',()=>{
+ it('health and database readiness',async()=>{expect((await request(app).get('/health')).status).toBe(200);expect((await request(app).get('/ready')).body.data.database).toBe('connected')});
+ it('invalid credentials receive 401',async()=>{expect((await request(app).post('/api/v1/auth/login').send({email:'customer@marketsphere.demo',password:'wrong-password'})).status).toBe(401)});
+ it('requires authentication for customer cart',async()=>{expect((await request(app).get('/api/v1/cart')).status).toBe(401)});
+ it('catalog search returns seeded product',async()=>{const r=await request(app).get('/api/v1/catalog?q=Lamp');expect(r.body.data).toHaveLength(1);expect(r.body.data[0].sku_id).toBe(sku)});
+ it('rejects bad pagination',async()=>{expect((await request(app).get('/api/v1/catalog?limit=0')).status).toBe(400)});
+ it('rejects negative quantity',async()=>{expect((await cart(customer,sku,-1)).status).toBe(400)});
+ it('seller cannot manipulate customer cart',async()=>{expect((await cart(seller,sku,1)).status).toBe(403)});
+ it('seller only sees owned inventory',async()=>{const r=await request(app).get('/api/v1/manage/catalog').set(auth(seller));expect(r.status).toBe(200);expect(r.body.data.every((x:any)=>x.seller==='Studio North')).toBe(true)});
+ it('denies cross-seller stock adjustment',async()=>{expect((await request(app).post('/api/v1/manage/stock/'+sku).set(auth(vendor)).set('Idempotency-Key',key()).send({delta:1})).status).toBe(404)});
+ it('customer cannot use admin API',async()=>{expect((await request(app).get('/api/v1/admin/dashboard').set(auth(customer))).status).toBe(403)});
+ it('admin can inspect marketplace counts',async()=>{expect((await request(app).get('/api/v1/admin/dashboard').set(auth(admin))).body.data.sellers).toBe(2)});
+ it('reserves stock and uses server-derived price',async()=>{expect((await cart(customer,sku,2)).status).toBe(200);const k=key();const r=await checkout(customer,k,'WELCOME10');expect(r.status).toBe(201);orderId=r.body.data.id;expect(Number(r.body.data.total_cents)).toBe(449820);const replay=await checkout(customer,k,'WELCOME10');expect(replay.body.data.id).toBe(orderId);expect((await checkout(customer,k,'')).status).toBe(409);const stock=(await pool.query('SELECT reserved FROM inventory WHERE sku_id=$1',[sku])).rows[0];expect(stock.reserved).toBe(2)});
+ it('other customer cannot pay or cancel private order',async()=>{expect((await request(app).post('/api/v1/orders/'+orderId+'/pay').set(auth(other))).status).toBe(404);expect((await request(app).post('/api/v1/orders/'+orderId+'/cancel').set(auth(other))).status).toBe(404)});
+ it('duplicate sandbox payment consumes stock once',async()=>{const a=await Promise.all([1,2].map(()=>request(app).post('/api/v1/orders/'+orderId+'/pay').set(auth(customer))));expect(a.map(x=>x.status)).toEqual([200,200]);expect(a[0].body.data.id).toBe(a[1].body.data.id);const stock=(await pool.query('SELECT on_hand,reserved FROM inventory WHERE sku_id=$1',[sku])).rows[0];expect(stock).toEqual({on_hand:12,reserved:0})});
+ it('used promotion cannot be reused',async()=>{await cart(customer,sku,1);expect((await checkout(customer,key(),'WELCOME10')).status).toBe(409);await cart(customer,sku,0)});
+ it('last-item race permits exactly one reservation',async()=>{await cart(customer,lastSku,1);await cart(other,lastSku,1);const r=await Promise.all([checkout(customer,key()),checkout(other,key())]);expect(r.map(x=>x.status).sort()).toEqual([201,409]);expect((await pool.query('SELECT reserved,on_hand FROM inventory WHERE sku_id=$1',[lastSku])).rows[0]).toEqual({reserved:1,on_hand:1});const winner=r[0].status===201?customer:other;const id=r.find(x=>x.status===201)!.body.data.id;expect((await request(app).post('/api/v1/orders/'+id+'/cancel').set(auth(winner))).status).toBe(200);await cart(customer,lastSku,0);await cart(other,lastSku,0)});
+ it('expiry releases abandoned reservations',async()=>{await cart(customer,sku,1);const r=await checkout(customer,key());expect(r.status).toBe(201);await pool.query("UPDATE orders SET expires_at=now()-interval '1 minute' WHERE id=$1",[r.body.data.id]);expect(await expiry()).toBe(true);expect((await pool.query('SELECT status FROM orders WHERE id=$1',[r.body.data.id])).rows[0].status).toBe('expired');expect((await pool.query('SELECT reserved FROM inventory WHERE sku_id=$1',[sku])).rows[0].reserved).toBe(0)});
+ it('idempotent stock adjustment only applies once',async()=>{const k=key();const req=()=>request(app).post('/api/v1/manage/stock/'+sku).set(auth(seller)).set('Idempotency-Key',k).send({delta:1});expect((await req()).status).toBe(200);expect((await req()).status).toBe(200);expect((await pool.query('SELECT on_hand FROM inventory WHERE sku_id=$1',[sku])).rows[0].on_hand).toBe(13)});
+ it('refresh rotates token and logout revokes access',async()=>{const r=await request(app).post('/api/v1/auth/login').send({email:'support@marketsphere.demo',password:process.env.DEMO_PASSWORD});const old=r.body.data.refreshToken;const fresh=await request(app).post('/api/v1/auth/refresh').send({refreshToken:old});expect(fresh.status).toBe(200);expect((await request(app).post('/api/v1/auth/refresh').send({refreshToken:old})).status).toBe(401);await request(app).post('/api/v1/auth/logout').set(auth(fresh.body.data.accessToken));expect((await request(app).get('/api/v1/orders').set(auth(fresh.body.data.accessToken))).status).toBe(401)});
+});

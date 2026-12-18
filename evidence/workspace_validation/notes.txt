@@ -1,0 +1,7 @@
+Workspace validation (not Windows deployment evidence):
+- API: 19 passed, using a temporary isolated embedded PostgreSQL 19.0 cluster, not the Docker PostgreSQL 16 target. The test database was not the live/demo database.
+- FastAPI: 7 passed; dependency deprecation warning only.
+- Type checks and Next.js 15.5.31 production build succeeded.
+- HTTP smoke: Next.js, Express, PostgreSQL, FastAPI connected through a temporary workspace proxy; storefront, catalog, recommendation gateway and health gave 200. Docker, Redis worker heartbeat and Nginx container status remain to be checked on Windows.
+- Browser test supplied but not executed successfully: workspace Chromium launcher was present without its actual browser binary. This is not a passing browser result. Run on Windows with Playwright browser installed.
+- The current project is Batch 01 only, not a final complete assessment.

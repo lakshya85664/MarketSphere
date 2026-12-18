@@ -1,0 +1,10 @@
+{
+  "base": "http://127.0.0.1:18084",
+  "health": {
+    "status": "healthy",
+    "service": "marketsphere-api"
+  },
+  "catalog_count": 6,
+  "storefront": 200,
+  "login": 200
+}

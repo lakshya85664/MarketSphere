@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+dist/
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+backups/
+evidence/*.local.*
+
+*.tsbuildinfo
+test-results/
+playwright-report/

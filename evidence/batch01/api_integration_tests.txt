@@ -1,0 +1,146 @@
+
+> marketsphere-api@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /app
+
+stdout | tests/commerce.test.ts
+{"requestId":"7e3915d7-551f-46bf-a9d8-6bf02ae275ee","method":"POST","path":"/api/v1/auth/login","status":200,"ms":68}
+
+stdout | tests/commerce.test.ts
+{"requestId":"23bfd7d7-da1d-4b32-96c9-5dd67e07f54a","method":"POST","path":"/api/v1/auth/login","status":200,"ms":51}
+
+stdout | tests/commerce.test.ts
+{"requestId":"fc525f88-255c-47b0-875b-57bc80c456fa","method":"POST","path":"/api/v1/auth/login","status":200,"ms":48}
+
+stdout | tests/commerce.test.ts
+{"requestId":"66a3bf92-c646-42da-a7cf-55a80acd6130","method":"POST","path":"/api/v1/auth/login","status":200,"ms":49}
+
+stdout | tests/commerce.test.ts
+{"requestId":"17c3de77-2f3e-4250-9a06-b9dbb5189710","method":"POST","path":"/api/v1/auth/login","status":200,"ms":49}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > health and database readiness
+{"requestId":"b9f06652-b7dd-425e-87f6-bfe3e1472e4d","method":"GET","path":"/health","status":200,"ms":1}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > health and database readiness
+{"requestId":"74fc29eb-e52a-4e0e-82a8-a10f295bb319","method":"GET","path":"/ready","status":200,"ms":1}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > invalid credentials receive 401
+{"requestId":"4b6098ad-f6a5-4636-a9fe-2c0601634aa5","method":"POST","path":"/api/v1/auth/login","status":401,"ms":47}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > requires authentication for customer cart
+{"requestId":"0602d082-afd6-4952-b451-29ec1f390dc0","method":"GET","path":"/api/v1/cart","status":401,"ms":1}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > catalog search returns seeded product
+{"requestId":"96b1500f-9163-4148-911c-4bb33f11af29","method":"GET","path":"/api/v1/catalog","status":200,"ms":10}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > rejects bad pagination
+{"requestId":"eab1b24b-6960-44aa-bd10-33f051edb4d6","method":"GET","path":"/api/v1/catalog","status":400,"ms":1}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > rejects negative quantity
+{"requestId":"327675fa-ca1f-491a-b911-e48b42a28c54","method":"PUT","path":"/api/v1/cart/0b0f8190-5377-45a3-8c00-0c0ee10089b1","status":400,"ms":3}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > seller cannot manipulate customer cart
+{"requestId":"289c7bf3-9767-47b5-9609-7f527a8aedd7","method":"PUT","path":"/api/v1/cart/0b0f8190-5377-45a3-8c00-0c0ee10089b1","status":403,"ms":2}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > seller only sees owned inventory
+{"requestId":"0f8ae7cd-34ab-4946-a1fd-78a9aa5a19da","method":"GET","path":"/api/v1/manage/catalog","status":200,"ms":3}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > denies cross-seller stock adjustment
+{"requestId":"d8f2768d-5ace-4212-9e6d-16d197314f82","method":"POST","path":"/api/v1/manage/stock/0b0f8190-5377-45a3-8c00-0c0ee10089b1","status":404,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > customer cannot use admin API
+{"requestId":"cc4450f2-a2a0-4711-b2b5-b87b637eb1f4","method":"GET","path":"/api/v1/admin/dashboard","status":403,"ms":2}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > admin can inspect marketplace counts
+{"requestId":"549c1bc6-d510-45e9-a13f-791500d60610","method":"GET","path":"/api/v1/admin/dashboard","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > reserves stock and uses server-derived price
+{"requestId":"b0c04b5a-3c89-4a07-9373-85bd649b2e13","method":"PUT","path":"/api/v1/cart/0b0f8190-5377-45a3-8c00-0c0ee10089b1","status":200,"ms":6}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > reserves stock and uses server-derived price
+{"requestId":"5519b253-8b84-4ded-91dc-bf24517cb701","method":"POST","path":"/api/v1/checkout","status":201,"ms":16}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > reserves stock and uses server-derived price
+{"requestId":"bd7a45bd-287b-4a07-b7d0-656d271b5fb6","method":"POST","path":"/api/v1/checkout","status":201,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > reserves stock and uses server-derived price
+{"requestId":"efe212d3-e9e5-4066-9d78-dabd9a36fa21","method":"POST","path":"/api/v1/checkout","status":409,"ms":3}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > other customer cannot pay or cancel private order
+{"requestId":"80e22736-3a04-4646-b007-ca744a7b039c","method":"POST","path":"/api/v1/orders/4ba98949-fb5b-4b48-bb81-020453ab916c/pay","status":404,"ms":3}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > other customer cannot pay or cancel private order
+{"requestId":"d31b651b-469c-4580-aca7-aa90f8a0f479","method":"POST","path":"/api/v1/orders/4ba98949-fb5b-4b48-bb81-020453ab916c/cancel","status":404,"ms":2}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > duplicate sandbox payment consumes stock once
+{"requestId":"bd46219c-e8c2-41c8-8309-80fcdb73cbcc","method":"POST","path":"/api/v1/orders/4ba98949-fb5b-4b48-bb81-020453ab916c/pay","status":200,"ms":9}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > duplicate sandbox payment consumes stock once
+{"requestId":"78a4348a-3106-4990-98f1-b5b88d8cab80","method":"POST","path":"/api/v1/orders/4ba98949-fb5b-4b48-bb81-020453ab916c/pay","status":200,"ms":19}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > used promotion cannot be reused
+{"requestId":"24521535-57d8-4ca3-850c-953a984369aa","method":"PUT","path":"/api/v1/cart/0b0f8190-5377-45a3-8c00-0c0ee10089b1","status":200,"ms":9}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > used promotion cannot be reused
+{"requestId":"6146ce93-5933-49fd-98a7-090c661236f0","method":"POST","path":"/api/v1/checkout","status":409,"ms":7}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > used promotion cannot be reused
+{"requestId":"71d941e9-cbe1-4fb8-9335-dd89163a4e23","method":"PUT","path":"/api/v1/cart/0b0f8190-5377-45a3-8c00-0c0ee10089b1","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"0ca6d53e-7872-4500-a3ef-05d542903412","method":"PUT","path":"/api/v1/cart/c5850187-4810-43a8-a811-998b055d6855","status":200,"ms":5}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"8aaef26c-6f80-4d9a-9fc5-7af054cc6c10","method":"PUT","path":"/api/v1/cart/c5850187-4810-43a8-a811-998b055d6855","status":200,"ms":5}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"eb99032f-7359-4fc8-9168-d1617be115a9","method":"POST","path":"/api/v1/checkout","status":201,"ms":13}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"dcbb095f-4853-4aa1-9d8a-8e661dee63d4","method":"POST","path":"/api/v1/checkout","status":409,"ms":13}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"66712dcf-ca3a-4675-ba0e-6a744a6f2794","method":"POST","path":"/api/v1/orders/0d550bf7-6a11-4a71-b252-acd1c1def2a7/cancel","status":200,"ms":6}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"f482c58a-bb9a-4788-9cd2-df9e1b0fae29","method":"PUT","path":"/api/v1/cart/c5850187-4810-43a8-a811-998b055d6855","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > last-item race permits exactly one reservation
+{"requestId":"3d45507d-1857-416d-a7d1-27523f06930a","method":"PUT","path":"/api/v1/cart/c5850187-4810-43a8-a811-998b055d6855","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > expiry releases abandoned reservations
+{"requestId":"65c996e1-57dd-4f74-b52c-7666f4e99665","method":"PUT","path":"/api/v1/cart/0b0f8190-5377-45a3-8c00-0c0ee10089b1","status":200,"ms":5}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > expiry releases abandoned reservations
+{"requestId":"0ff0c765-9575-420e-b1bf-b4a346cde086","method":"POST","path":"/api/v1/checkout","status":201,"ms":9}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > idempotent stock adjustment only applies once
+{"requestId":"152cb83b-ceb7-4573-bed7-1131eb5d3e83","method":"POST","path":"/api/v1/manage/stock/0b0f8190-5377-45a3-8c00-0c0ee10089b1","status":200,"ms":5}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > idempotent stock adjustment only applies once
+{"requestId":"76006306-db78-4f42-87bd-c56664dbf0ef","method":"POST","path":"/api/v1/manage/stock/0b0f8190-5377-45a3-8c00-0c0ee10089b1","status":200,"ms":4}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"cd57f430-5ad1-456e-8bba-467622338b05","method":"POST","path":"/api/v1/auth/login","status":200,"ms":49}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"33a483ea-0e76-46cd-9413-926e2f75644e","method":"POST","path":"/api/v1/auth/refresh","status":200,"ms":5}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"6ec21831-6b9a-43bd-917d-c933cabcefc5","method":"POST","path":"/api/v1/auth/refresh","status":401,"ms":2}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"391e6faa-c329-4b5d-843c-2c71b53cbaf0","method":"POST","path":"/api/v1/auth/logout","status":200,"ms":3}
+
+stdout | tests/commerce.test.ts > MarketSphere Batch 01 integration > refresh rotates token and logout revokes access
+{"requestId":"57bf7302-38c9-4759-95fd-cb7c6184fcb1","method":"GET","path":"/api/v1/orders","status":401,"ms":2}
+
+ ✓ tests/commerce.test.ts (19 tests) 1931ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  13:28:15
+   Duration  3.18s (transform 236ms, setup 0ms, collect 332ms, tests 1.93s, environment 0ms, prepare 356ms)
+

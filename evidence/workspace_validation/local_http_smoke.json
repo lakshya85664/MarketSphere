@@ -1,0 +1,41 @@
+{
+  "storefront": {
+    "status": 200,
+    "title_present": true
+  },
+  "catalog": {
+    "status": 200,
+    "rows": 6
+  },
+  "recommendation": {
+    "status": 200,
+    "rows": {
+      "items": [
+        {
+          "id": "011e368f-daa1-47fa-b869-e612c22c7cf3",
+          "reason": "In-stock popularity fallback"
+        },
+        {
+          "id": "ea0297b3-c9f1-4c4c-9569-17c1d4c91768",
+          "reason": "In-stock popularity fallback"
+        },
+        {
+          "id": "1fd6a54f-966b-430f-972a-ab0090f0717a",
+          "reason": "In-stock popularity fallback"
+        },
+        {
+          "id": "9dddcc7b-8b96-4723-9ca7-853a6392fed5",
+          "reason": "In-stock popularity fallback"
+        }
+      ],
+      "mode": "recommendation"
+    }
+  },
+  "health": {
+    "status": 200,
+    "rows": {
+      "status": "healthy",
+      "service": "marketsphere-api"
+    }
+  }
+}

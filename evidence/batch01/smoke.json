@@ -1,0 +1,31 @@
+{
+  "gateway": {
+    "ok": false,
+    "error": "HTTP Error 404: Not Found"
+  },
+  "storefront": {
+    "status": 200,
+    "ok": true
+  },
+  "catalog": {
+    "ok": false,
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  "api_ready": {
+    "status": 200,
+    "ok": true,
+    "response": {
+      "data": {
+        "status": "ready",
+        "database": "connected"
+      }
+    }
+  },
+  "recommendation": {
+    "status": 200,
+    "ok": true,
+    "response": {
+      "status": "healthy"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+import {test,expect} from '@playwright/test';
+test('customer discovers products, signs in, reserves then cancels a checkout',async({page},testInfo)=>{
+ test.skip(!process.env.MS_E2E_PASSWORD,'Set MS_E2E_PASSWORD to the generated demo password. Run only with synthetic demo data.');
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'Shop the collection'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'View Essential Desk Lamp'})).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('storefront.png'),fullPage:true});
+ await page.getByRole('textbox',{name:'Search products'}).fill('Lamp');
+ await expect(page.getByRole('button',{name:'View Essential Desk Lamp'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'View Metro Daypack'})).toHaveCount(0);
+ await page.getByRole('button',{name:'View Essential Desk Lamp'}).click();
+ await expect(page.getByRole('dialog',{name:'Product details'})).toBeVisible();
+ await page.getByRole('button',{name:'Close',exact:true}).click();
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.getByLabel('Password',{exact:true}).fill(process.env.MS_E2E_PASSWORD!);
+ await page.getByRole('dialog',{name:'Sign in'}).getByRole('button',{name:'Sign in',exact:true}).click();
+ await expect(page.getByText('Welcome, Aarav Shah')).toBeVisible();
+ await page.getByRole('button',{name:'Add Essential Desk Lamp to cart'}).click();
+ await expect(page.getByText('Cart updated')).toBeVisible();
+ await page.getByRole('button',{name:/Cart 1/}).click();
+ await expect(page.getByRole('dialog',{name:'Shopping cart'})).toBeVisible();
+ await page.getByRole('button',{name:'Reserve & checkout'}).click();
+ await expect(page.getByText('Stock reserved for 15 minutes.',{exact:false})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Pay sandbox'}).first()).toBeVisible();
+ await page.getByRole('button',{name:'Cancel',exact:true}).first().click();
+ await expect(page.getByText('Reservation cancelled and stock released.')).toBeVisible();
+});
