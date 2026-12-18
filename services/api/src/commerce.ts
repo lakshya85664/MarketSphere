@@ -45,7 +45,7 @@ export async function checkout(actor:Actor,key:string,discount:string,requestId:
  VALUES($1,'reserved',$2,$3,$4,$5,$6,$7) RETURNING *`,[actor.id,subtotal,discountCents,subtotal-discountCents,discount||null,key,fingerprint])).rows[0];
  if(discount)await db.query('INSERT INTO discount_redemptions VALUES($1,$2,$3)',[order.id,actor.id,discount]);
  for(const l of lines){
- const line=(await db.query('INSERT INTO order_lines(order_id,sku_id,seller_id,warehouse_id,qty,price_cents,commission_cents) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',[order.id,l.sku_id,l.seller_id,l.warehouse_id,l.qty,l.price_cents,Math.floor(l.qty*l.price_cents*l.commission_bps/10000)])).rows[0];
+ const line=(await db.query('INSERT INTO order_lines(order_id,sku_id,seller_id,warehouse_id,qty,price_cents,commission_cents) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',[order.id,l.sku_id,l.seller_id,l.warehouse_id,l.qty,l.price_cents,Number(BigInt(l.qty)*BigInt(l.price_cents)*BigInt(l.commission_bps)/10000n)])).rows[0];
  await db.query('UPDATE inventory SET reserved=reserved+$3 WHERE sku_id=$1 AND warehouse_id=$2',[l.sku_id,l.warehouse_id,l.qty]);
  await db.query("INSERT INTO reservations VALUES($1,'held',$2)",[line.id,order.expires_at]);
  await db.query("INSERT INTO stock_ledger(sku_id,warehouse_id,delta_on_hand,delta_reserved,reason,event_key) VALUES($1,$2,0,$3,'reserve',$4)",[l.sku_id,l.warehouse_id,l.qty,'reserve:'+line.id])
@@ -78,7 +78,9 @@ export async function cancelOrder(actor:Actor,id:string,requestId:string){
 }
 export async function payOrder(actor:Actor,id:string,requestId:string){
  requireRole(actor,'customer');
- return tx(async db=>{
+ return tx(db=>capture(db,actor,id,requestId))
+}
+export async function capture(db:DB,actor:Actor,id:string,requestId:string){
  const o=(await db.query('SELECT *,expires_at>now() AS unexpired FROM orders WHERE id=$1 AND customer_id=$2 FOR UPDATE',[id,actor.id])).rows[0];
  if(!o)fail(404,'NOT_FOUND','Order not found');
  const existing=(await db.query('SELECT * FROM payments WHERE order_id=$1',[id])).rows[0];if(existing)return existing;
@@ -91,7 +93,6 @@ export async function payOrder(actor:Actor,id:string,requestId:string){
  }
  const payment=(await db.query("INSERT INTO payments(order_id,provider_ref,amount_cents,status) VALUES($1,$2,$3,'paid') RETURNING *",[id,'sandbox:'+id,o.total_cents])).rows[0];
  await db.query("UPDATE orders SET status='paid' WHERE id=$1",[id]);await audit(db,actor.id,'payment.sandbox',id,requestId);return payment
- })
 }
 export async function orders(actor:Actor){
  requireRole(actor,'customer','admin','support','warehouse','seller');

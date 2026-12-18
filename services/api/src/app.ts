@@ -1,3 +1,4 @@
+import {extend} from './extend.js';
 import express,{Request,Response,NextFunction} from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -44,6 +45,7 @@ app.get('/api/v1/recommendations',wrap(async(req,res)=>{
  const result=z.object({items:z.array(z.object({id:uuid,reason:z.string()}))}).parse(await response.json());const ids=new Set(products.map(p=>p.sku_id));ok(res,{items:result.items.filter(p=>ids.has(p.id)),mode:'recommendation'});
  }catch{ok(res,{items:products.filter(p=>p.available>0).slice(0,3).map(p=>({id:p.sku_id,reason:'Available catalog fallback'})),mode:'fallback'})}
 }));
+extend(app);
 app.use((_req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'Endpoint not found'}}));
 app.use((err:any,req:Request,res:Response,_next:NextFunction)=>{
  const rid=(req as Authed).requestId;

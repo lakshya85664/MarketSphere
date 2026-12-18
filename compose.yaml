@@ -8,6 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python setup_env.py}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./database/003.sql:/docker-entrypoint-initdb.d/003.sql:ro
       - ./database/001.sql:/docker-entrypoint-initdb.d/001.sql:ro
       - ./database/002-test.sql:/docker-entrypoint-initdb.d/002-test.sql:ro
     healthcheck:
@@ -45,6 +46,10 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       DEMO_PASSWORD: ${DEMO_PASSWORD}
       DEMO_MODE: ${DEMO_MODE:-true}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      MODEL_URL: ${MODEL_URL:-}
+      MODEL_KEY: ${MODEL_KEY:-}
+      MODEL_NAME: ${MODEL_NAME:-}
       WEBHOOK_SECRET: ${WEBHOOK_SECRET}
       INTERNAL_KEY: ${INTERNAL_KEY}
       REDIS_URL: redis://redis:6379
