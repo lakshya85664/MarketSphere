@@ -1,0 +1,8 @@
+{
+  "url": "https://quartered-justifier-alone.ngrok-free.dev",
+  "api": "https://quartered-justifier-alone.ngrok-free.dev/api/v1",
+  "checked": "2026-12-18T14:26:49.135820+00:00",
+  "/health": 200,
+  "/api/v1/catalog": 200,
+  "/": 200
+}
