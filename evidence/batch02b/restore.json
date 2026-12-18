@@ -1,0 +1,14 @@
+{
+  "counts": {
+    "orders": 0,
+    "skus": 6,
+    "payments": 0,
+    "refunds": 0,
+    "ledger": 6,
+    "bad_stock": 0,
+    "paid_paise": 0,
+    "bad_totals": 0
+  },
+  "sha256": "46a784d5fdaf921d9ef3bcbfa511b3ef67a97af022fd57b469ee7d980729a08f",
+  "matched": true
+}

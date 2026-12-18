@@ -1,0 +1,723 @@
+{
+  "info": {
+    "name": "MarketSphere | local sandbox",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:18084"
+    },
+    {
+      "key": "email",
+      "value": "customer@marketsphere.demo"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "sku",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "signature",
+      "value": ""
+    },
+    {
+      "key": "key",
+      "value": "replace-with-unique-operation-id"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health",
+        "header": []
+      }
+    },
+    {
+      "name": "Readiness",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/ready",
+        "header": []
+      }
+    },
+    {
+      "name": "Login • 25 requests/minute shared auth and payment limiter",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200){const d=pm.response.json().data;pm.collectionVariables.set('token',d.accessToken);pm.collectionVariables.set('refreshToken',d.refreshToken);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rotate session",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/auth/refresh",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200){const d=pm.response.json().data;pm.collectionVariables.set('token',d.accessToken);pm.collectionVariables.set('refreshToken',d.refreshToken);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke session",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Browse SKUs",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/catalog",
+        "header": []
+      }
+    },
+    {
+      "name": "Category suggestions",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/recommendations",
+        "header": []
+      }
+    },
+    {
+      "name": "Read cart",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/cart",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Set quantity 0–99, zero removes",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/v1/cart/{{sku}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"qty\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Reserve cart for 15 minutes",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/checkout",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"discount\": \"WELCOME10\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List visible orders",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/orders",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pay reservation",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/orders/{{id}}/pay",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cancel reservation",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/orders/{{id}}/cancel",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stock and variants",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/manage/catalog",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Publish product with initial SKU",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/manage/catalog",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Desk tray\",\n  \"description\": \"Small tray\",\n  \"category\": \"Home\",\n  \"code\": \"MS-TRAY\",\n  \"variant\": \"Oak\",\n  \"price_cents\": 79900,\n  \"quantity\": 8\n}"
+        }
+      }
+    },
+    {
+      "name": "Adjust stock",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/manage/stock/{{sku}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"delta\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Enroll seller",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/manage/enroll",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"New Studio\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List sellers",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/admin/sellers",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Change seller status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/v1/admin/sellers/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"approved\"\n}"
+        }
+      }
+    },
+    {
+      "name": "View metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/admin/dashboard",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fulfillment lines",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/lines",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Process order line",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"ship\",\n  \"value\": 1,\n  \"reason\": \"Synthetic damaged item\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Line • deliver",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"deliver\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "Line • return",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"return\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "Line • approve",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"approve\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "Line • reject",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"reject\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "Line • refund",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"refund\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "Line • review",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"review\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "Line • settle",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"settle\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "Line • suggest",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"suggest\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "Line • confirm",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"confirm\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "Line • decline",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/lines/{{id}}",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"decline\", \"value\": 1, \"reason\": \"Synthetic item review\"}"
+        }
+      }
+    },
+    {
+      "name": "HMAC-SHA256 on kind|event|resource|value|timestamp, Unix ms ±5 minutes, 100/min",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/callbacks",
+        "header": [
+          {
+            "key": "X-Signature",
+            "value": "{{signature}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"payment\",\n  \"event\": \"11111111-1111-4111-8111-111111111111\",\n  \"resource\": \"11111111-1111-4111-8111-111111111111\",\n  \"value\": 249900,\n  \"timestamp\": 1800000000000\n}"
+        }
+      }
+    },
+    {
+      "name": "Catalog assistant • 15/min",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/assistant",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Show desk lamps\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Correct an answer",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/feedback/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"feedback\": \"Please include other colors\"\n}"
+        }
+      }
+    }
+  ]
+}

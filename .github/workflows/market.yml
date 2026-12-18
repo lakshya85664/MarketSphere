@@ -1,0 +1,44 @@
+name: MarketSphere
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit application dependencies
+        run: |
+          npm audit --prefix services/api --omit=dev --audit-level=critical
+          npm audit --prefix web --omit=dev --audit-level=critical
+      - name: Validate API contract
+        run: |
+          pip install openapi-spec-validator
+          python -m openapi_spec_validator docs/openapi.json
+      - name: Build isolated stack
+        run: |
+          python setup_env.py >/dev/null
+          docker compose up -d --build --wait
+      - name: Regression suite
+        run: |
+          python verify_batch01.py
+          python scripts/verify02b.py
+      - name: Browser checkout
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          export MS_E2E_PASSWORD="$(sed -n 's/^DEMO_PASSWORD=//p' ../.env)"
+          export MS_E2E_BASE_URL=http://127.0.0.1:18084
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: |
+            evidence/batch01/
+            evidence/batch02b/
