@@ -1,0 +1,11 @@
+NAME                            IMAGE                                                                     COMMAND                  SERVICE          CREATED          STATUS                    PORTS
+marketsphere-api-1              marketsphere-api:batch01                                                  "docker-entrypoint.s…"   api              13 minutes ago   Up 13 minutes (healthy)   127.0.0.1:4400->4000/tcp
+marketsphere-mail-1             axllent/mailpit:v1.24.1                                                   "/mailpit"               mail             9 seconds ago    Up 8 seconds (healthy)    1025/tcp, 1110/tcp, 8025/tcp
+marketsphere-objects-1          marketsphere-api:batch01                                                  "docker-entrypoint.s…"   objects          9 seconds ago    Up 9 seconds              4000/tcp
+marketsphere-postgres-1         postgres:16-alpine                                                        "docker-entrypoint.s…"   postgres         51 minutes ago   Up 51 minutes (healthy)   5432/tcp
+marketsphere-proxy-1            nginx:1.27-alpine                                                         "/docker-entrypoint.…"   proxy            35 minutes ago   Up 13 minutes (healthy)   127.0.0.1:18084->80/tcp
+marketsphere-receipts-1         marketsphere-api:batch01                                                  "docker-entrypoint.s…"   receipts         6 seconds ago    Up 6 seconds (healthy)    4000/tcp
+marketsphere-recommendation-1   marketsphere-recommendation                                               "uvicorn main:app --…"   recommendation   51 minutes ago   Up 51 minutes (healthy)   127.0.0.1:8400->8000/tcp
+marketsphere-redis-1            redis:7-alpine                                                            "docker-entrypoint.s…"   redis            51 minutes ago   Up 51 minutes (healthy)   6379/tcp
+marketsphere-web-1              marketsphere-web                                                          "docker-entrypoint.s…"   web              27 minutes ago   Up 27 minutes (healthy)   3000/tcp
+marketsphere-worker-1           sha256:92d6f5a27f691e66a8ae5f47ea01b693da681de935f4fb3ef2e5120ef2eef5e4   "docker-entrypoint.s…"   worker           51 minutes ago   Up 50 minutes (healthy)   4000/tcp

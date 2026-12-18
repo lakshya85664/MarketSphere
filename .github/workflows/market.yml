@@ -27,6 +27,7 @@ jobs:
         run: |
           python verify_batch01.py
           python scripts/verify02b.py
+          python scripts/batch04.py
       - name: Browser checkout
         working-directory: web
         run: |
@@ -42,3 +43,4 @@ jobs:
           path: |
             evidence/batch01/
             evidence/batch02b/
+            evidence/batch04/

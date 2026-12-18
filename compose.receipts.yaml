@@ -1,0 +1,38 @@
+services:
+  objects:
+    image: marketsphere-api:batch01
+    pull_policy: never
+    command: ["node","/app/receipt-simulator.mjs"]
+    environment:
+      STORAGE_KEY: ${MS_STORAGE_KEY}
+      RECEIPT_DIR: /home/node
+    volumes: ["./integrations/receipt-simulator.mjs:/app/receipt-simulator.mjs:ro","receipt_sim_data:/home/node"]
+    networks: [receipt_net]
+  mail:
+    image: axllent/mailpit:v1.24.1
+    networks: [receipt_net]
+  receipts:
+    image: marketsphere-api:batch01
+    pull_policy: never
+    command: ["node","/app/receipts.mjs"]
+    volumes: ["./integrations/receipts.mjs:/app/receipts.mjs:ro"]
+    environment:
+      DATABASE_URL: postgresql://marketsphere:${POSTGRES_PASSWORD}@postgres:5432/marketsphere
+      STORAGE_KEY: ${MS_STORAGE_KEY}
+    networks: [default,receipt_net]
+    depends_on:
+      postgres: {condition: service_healthy}
+      objects: {condition: service_started}
+      mail: {condition: service_started}
+    healthcheck:
+      test: ["CMD","node","-e","if(Date.now()-require('fs').statSync('/tmp/receipt-heartbeat').mtimeMs>45000)process.exit(1)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+networks:
+  receipt_net:
+    internal: true
+volumes:
+  receipt_sim_data:
+  receipt_objects:
+  # additional volumes are project-scoped
